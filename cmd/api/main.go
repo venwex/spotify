@@ -7,6 +7,8 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jmoiron/sqlx"
 	_ "github.com/lib/pq"
+	httpSwagger "github.com/swaggo/http-swagger/v2"
+	swaggerDocs "github.com/venwex/spotify/docs"
 	"github.com/venwex/spotify/internal/auth"
 	"github.com/venwex/spotify/internal/cache"
 	"github.com/venwex/spotify/internal/config"
@@ -36,6 +38,8 @@ func main() {
 		log.Printf("error initializing db: %v", err)
 		return
 	}
+	defer redisClient.Close()
+	defer db.Close()
 
 	tokenManager := auth.NewTokenManager(cfg.JWT.Secret, cfg.JWT.Issuer, cfg.JWT.AccessTokenTTL, cfg.JWT.RefreshTokenTTL)
 
@@ -44,6 +48,12 @@ func main() {
 	h := handler.NewHandler(svc)
 
 	r := chi.NewRouter()
+	r.Get("/swagger", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/swagger/index.html", http.StatusTemporaryRedirect)
+	})
+	r.Get("/swagger/doc.json", swaggerDocs.ServeJSON)
+	r.Get("/swagger/*", httpSwagger.Handler(httpSwagger.URL("/swagger/doc.json")))
+
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Route("/auth", func(r chi.Router) {
 			r.Use(middleware.Logging)
@@ -67,9 +77,9 @@ func main() {
 			r.Use(middleware.AuthMiddleware(tokenManager))
 
 			r.Get("/", h.Track.GetTracks) // должна быть пагинация
-			r.Get("/{id}", h.Track.GetTrack)
-			r.Get("/search", h.Track.SearchTracks)  // вроде должны быть query params
-			r.Post("/{id}/play", h.Track.PlayTrack) // сыграть песню
+			r.Get("/{track_id}", h.Track.GetTrack)
+			r.Get("/search", h.Track.SearchTracks)        // вроде должны быть query params
+			r.Post("/{track_id}/play", h.Track.PlayTrack) // сыграть песню
 		})
 
 		r.Route("/playlists", func(r chi.Router) { // playlist and songs inside playlist

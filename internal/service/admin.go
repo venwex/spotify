@@ -136,6 +136,10 @@ func (svc *adminService) ChangeSubscription(ctx context.Context, req dto.ChangeS
 		return err
 	}
 
+	if req.SubscriptionType != m.SubscriptionFree && req.SubscriptionType != m.SubscriptionPremium {
+		return m.ErrInvalidSubscriptionType
+	}
+
 	_, err = svc.admin.ChangeSubscriptionType(ctx, req)
 	return err
 }

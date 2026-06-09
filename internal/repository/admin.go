@@ -45,7 +45,7 @@ func (repo *adminRepository) AddTrack(ctx context.Context, req dto.AddTrackReque
 
 func (repo *adminRepository) UpdateTrack(ctx context.Context, req dto.UpdateTrackRequest) (*m.Track, error) {
 	query := `update tracks set title = $2, artist_id = $3, album_id = $4, genre_id = $5, duration = $6, source = $7, updated_at = now() 
-              where id = $1
+              where id = $1 and is_deleted = false
               returning id, title, artist_id, album_id, genre_id, duration, source`
 
 	var track m.Track

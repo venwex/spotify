@@ -69,13 +69,14 @@ func (repo *trackRepository) GetTrack(ctx context.Context, id int64) (*m.Track, 
 }
 
 func (repo *trackRepository) GetTrackByName(ctx context.Context, name string, offset, limit int) ([]dto.TrackWithArtist, error) {
-	query := `select t.id, t.title, t.artist_id, t.album_id, t.genre_id, t.duration, t.source, t.is_active, t.created_at, t.updated_at
+	query := `select t.id, t.title, t.artist_id, t.album_id, t.genre_id, t.duration, t.source, t.is_active, t.created_at, t.updated_at, a.name
               from tracks t
               join artists a on a.id = t.artist_id
               where t.is_deleted = false 
                 and t.is_active = true 
                 and (t.title ilike '%' || $1 || '%' 
                     or a.name ilike '%' || $1 || '%')
+              order by t.id desc      
               limit $2 offset $3
              `
 

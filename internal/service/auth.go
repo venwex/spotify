@@ -84,7 +84,7 @@ func (svc *AuthSvc) Login(ctx context.Context, r dto.LoginRequest) (*m.AuthToken
 	}
 
 	if !auth.CompareHashAndPassword(user.Password, r.Password) {
-		return nil, m.ErrInvalidPassword
+		return nil, m.ErrInvalidCredentials
 	}
 
 	accessToken, err := svc.tokenManager.GenerateAccessToken(user.ID, user.Role, user.SubscriptionType)

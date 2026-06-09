@@ -186,7 +186,7 @@ func (h *TrackHandler) PlayTrack(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	trackID, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
+	trackID, err := strconv.ParseInt(chi.URLParam(r, "track_id"), 10, 64)
 	if err != nil || trackID <= 0 {
 		log.Printf("invalid track id: %s", chi.URLParam(r, "id"))
 		u.WriteError(w, http.StatusBadRequest, "invalid track id")

@@ -9,6 +9,11 @@ import (
 type H map[string]any
 
 func WriteJSON(w http.ResponseWriter, statusCode int, data any) {
+	if statusCode == http.StatusNoContent {
+		w.WriteHeader(statusCode)
+		return
+	}
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(statusCode)
 

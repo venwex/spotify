@@ -21,4 +21,5 @@ var (
 	ErrArtistNotFound              = errors.New("artist not found")
 	ErrAlbumNotFound               = errors.New("album not found")
 	ErrGenreNotFound               = errors.New("genre not found")
+	ErrInvalidSubscriptionType     = errors.New("invalid subscription type")
 )

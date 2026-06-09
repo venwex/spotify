@@ -43,6 +43,11 @@ func (s *UserSvc) UpdateUser(ctx context.Context, userID int64, username string)
 		return m.ErrInvalidCredentials
 	}
 
-	err := s.svc.UpdateUser(ctx, userID, username)
+	_, err := s.svc.GetUser(ctx, userID)
+	if err != nil {
+		return m.ErrNotFound
+	}
+
+	err = s.svc.UpdateUser(ctx, userID, username)
 	return err
 }

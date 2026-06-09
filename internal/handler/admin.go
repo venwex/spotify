@@ -184,7 +184,7 @@ func (h *AdminHandler) DeleteTrack(w http.ResponseWriter, r *http.Request) {
 
 	if role != m.RoleAdmin {
 		log.Printf("role mismatch, expected: %d, got: %d", m.RoleAdmin, role)
-		u.WriteError(w, http.StatusUnauthorized, "unauthorized")
+		u.WriteError(w, http.StatusForbidden, "forbidden")
 		return
 	}
 
@@ -246,6 +246,10 @@ func (h *AdminHandler) ChangeSubscription(w http.ResponseWriter, r *http.Request
 		case errors.Is(err, m.ErrNotFound):
 			log.Printf("user not found: %v", err)
 			u.WriteError(w, http.StatusBadRequest, "user not found")
+
+		case errors.Is(err, m.ErrInvalidSubscriptionType):
+			log.Printf("invalid subscription type: %v", err)
+			u.WriteError(w, http.StatusBadRequest, "subscription_type must be free or premium")
 
 		default:
 			log.Printf("error updating subscription: %v", err)
